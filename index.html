@@ -1,789 +1,441 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>悟茶道 線上點餐</title>
-    <style>
-      :root {
-        --bg: #f6efe6;
-        --panel: #fffaf4;
-        --panel-strong: #fffdf9;
-        --border: #e4d4c4;
-        --border-soft: #eedfd1;
-        --text: #3c2416;
-        --text-soft: #7d6556;
-        --accent: #9b5727;
-        --accent-deep: #5c3016;
-        --accent-soft: #f4e1cf;
-        --shadow: 0 14px 35px rgba(103, 67, 38, 0.08);
-        --radius-xl: 28px;
-        --radius-lg: 20px;
-        --radius-md: 14px;
-        --radius-sm: 999px;
-      }
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宜蘭旅遊路線規劃</title>
+  <style>
+    :root {
+      --bg: #eef8fb;
+      --panel: #ffffff;
+      --panel-soft: #f8fcfe;
+      --border: #d7e7ee;
+      --text: #1f2937;
+      --text-soft: #5b6b78;
+      --primary: #0f766e;
+      --primary-deep: #134e4a;
+      --primary-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --shadow: 0 18px 40px rgba(15, 118, 110, 0.12);
+      --radius-xl: 28px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 999px;
+    }
 
-      * {
-        box-sizing: border-box;
-      }
+    * { box-sizing: border-box; }
 
-      body {
-        margin: 0;
-        font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
-        background: linear-gradient(180deg, #f8f3ec 0%, #f3ece3 100%);
-        color: var(--text);
-      }
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top right, rgba(45, 212, 191, 0.16), transparent 28%),
+        linear-gradient(180deg, #effcff 0%, #f7fafc 100%);
+    }
 
-      button,
-      input,
-      select,
-      textarea {
-        font: inherit;
-      }
+    button, select, input { font: inherit; }
 
-      .page {
-        max-width: 1280px;
-        margin: 0 auto;
-        padding: 24px;
-      }
+    .page { max-width: 1280px; margin: 0 auto; padding: 24px; }
 
-      .hero,
-      .menu-panel,
-      .summary-panel {
-        background: rgba(255, 250, 244, 0.94);
-        border: 1px solid var(--border);
-        border-radius: var(--radius-xl);
-        box-shadow: var(--shadow);
-      }
+    .hero, .filter-panel, .route-card, .summary-card, .tips-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
 
-      .hero {
-        display: flex;
-        justify-content: space-between;
-        gap: 24px;
-        align-items: center;
-        padding: 30px 28px;
-        margin-bottom: 24px;
-      }
+    .hero {
+      display: grid;
+      grid-template-columns: 1.3fr 0.7fr;
+      gap: 22px;
+      padding: 30px;
+      margin-bottom: 24px;
+    }
 
-      .hero h1 {
-        margin: 0 0 10px;
-        font-size: clamp(2rem, 4vw, 3rem);
-        letter-spacing: 0.18em;
-      }
+    .hero h1 { margin: 0 0 14px; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.15; }
+    .hero p { margin: 0 0 18px; color: var(--text-soft); line-height: 1.8; }
 
-      .hero p {
-        margin: 0;
-        color: var(--text-soft);
-        line-height: 1.7;
-      }
+    .tag-list, .traveler-tags, .spot-tags, .chip-list { display: flex; flex-wrap: wrap; gap: 10px; }
 
-      .hero-badge {
-        white-space: nowrap;
-        padding: 14px 22px;
-        border-radius: var(--radius-sm);
-        border: 1px solid #d9b897;
-        background: #fff4ea;
-        color: var(--accent);
-        font-weight: 700;
-      }
+    .tag, .traveler-tag, .spot-tag, .chip {
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
 
-      .content {
-        display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(320px, 0.95fr);
-        gap: 20px;
-        align-items: start;
-      }
+    .tag, .traveler-tag { background: var(--primary-soft); color: var(--primary); }
+    .spot-tag { background: #e6f4ff; color: #1d4ed8; }
 
-      .menu-panel {
-        padding: 20px;
-      }
+    .hero-side { display: grid; gap: 14px; }
 
-      .toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 12px;
-        margin-bottom: 18px;
-      }
+    .summary-card {
+      padding: 20px;
+      background: linear-gradient(135deg, #115e59, #164e63);
+      color: white;
+    }
 
-      .search-input {
-        flex: 1 1 280px;
-        min-width: 220px;
-        padding: 14px 16px;
-        border-radius: 16px;
-        border: 1px solid var(--border);
-        background: white;
-        outline: none;
-      }
+    .summary-card h2 { margin: 0 0 10px; font-size: 1.2rem; }
+    .summary-card p { margin: 0; color: rgba(255,255,255,0.92); line-height: 1.8; }
 
-      .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
 
-      .chip {
-        border: 1px solid var(--border);
-        background: white;
-        color: var(--text);
-        padding: 10px 16px;
-        border-radius: var(--radius-sm);
-        cursor: pointer;
-        transition: 0.2s ease;
-      }
+    .summary-item { padding: 14px; border-radius: 18px; background: rgba(255,255,255,0.12); }
+    .summary-item strong { display: block; margin-bottom: 6px; }
 
-      .chip.active,
-      .chip:hover {
-        background: var(--accent);
-        color: white;
-        border-color: var(--accent);
-      }
+    .layout { display: grid; grid-template-columns: 320px 1fr; gap: 22px; align-items: start; }
 
-      .section-title {
-        display: inline-flex;
-        align-items: center;
-        margin: 6px 0 16px;
-        padding: 10px 18px;
-        border-radius: var(--radius-sm);
-        background: var(--accent-deep);
-        color: white;
-        font-weight: 700;
-      }
+    .filter-panel { padding: 22px; position: sticky; top: 24px; }
+    .filter-panel h3, .results-header h2, .tips-card h3 { margin: 0 0 14px; }
 
-      .menu-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 18px;
-      }
+    .filter-group { margin-bottom: 18px; }
+    .filter-group label {
+      display: block; margin-bottom: 8px; font-size: 0.96rem; color: var(--primary-deep); font-weight: 700;
+    }
 
-      .drink-card {
-        border: 1px solid var(--border-soft);
-        border-radius: 22px;
-        background: linear-gradient(180deg, #fffdfa 0%, #fff7ef 100%);
-        padding: 18px;
-      }
+    .filter-group select, .filter-group input {
+      width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; background: white; color: var(--text);
+    }
 
-      .drink-card h3 {
-        margin: 0;
-        font-size: 1.45rem;
-      }
+    .chip {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
 
-      .drink-top {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-        align-items: baseline;
-        margin-bottom: 8px;
-      }
+    .chip.active, .chip:hover { background: var(--primary); border-color: var(--primary); color: white; }
 
-      .price-note {
-        color: var(--accent);
-        font-weight: 700;
-        white-space: nowrap;
-      }
+    .results { display: grid; gap: 18px; }
 
-      .option-block {
-        margin-top: 12px;
-      }
+    .results-header {
+      padding: 24px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+    }
 
-      .option-block label {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--text-soft);
-        font-size: 0.95rem;
-      }
+    .results-header p { margin: 0; color: var(--text-soft); line-height: 1.8; }
+    .route-grid { display: grid; gap: 18px; }
 
-      select,
-      textarea,
-      .contact-input {
-        width: 100%;
-        border-radius: 14px;
-        border: 1px solid var(--border);
-        background: white;
-        padding: 12px 14px;
-        outline: none;
-      }
+    .route-card { padding: 24px; background: linear-gradient(180deg, #ffffff 0%, #f9fdff 100%); }
 
-      .addons {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-      }
+    .route-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
 
-      .addon-item {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 8px 12px;
-        border: 1px solid var(--border);
-        border-radius: var(--radius-sm);
-        background: white;
-        cursor: pointer;
-      }
+    .route-top h3 { margin: 0 0 8px; font-size: 1.4rem; }
+    .route-desc { margin: 0; color: var(--text-soft); line-height: 1.8; }
 
-      .card-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 12px;
-        margin-top: 16px;
-      }
+    .meta-box {
+      min-width: 220px;
+      padding: 16px;
+      border-radius: 18px;
+      background: #f8fffd;
+      border: 1px solid var(--border);
+    }
 
-      .item-total {
-        color: var(--accent-deep);
-        font-weight: 800;
-        font-size: 1.08rem;
-      }
+    .meta-box strong { display: block; margin-bottom: 8px; color: var(--primary-deep); }
+    .meta-box p { margin: 0; color: var(--text-soft); line-height: 1.7; font-size: 0.95rem; }
 
-      .primary-btn,
-      .secondary-btn {
-        border: none;
-        border-radius: 14px;
-        padding: 12px 16px;
-        cursor: pointer;
-      }
+    .route-section { margin-top: 18px; }
+    .route-section h4 { margin: 0 0 10px; color: var(--primary-deep); }
+    .day-list { display: grid; gap: 12px; }
 
-      .primary-btn {
-        background: linear-gradient(135deg, #a65d2b, #7e4019);
-        color: white;
-        font-weight: 700;
-        flex: 1;
-      }
+    .dimension-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
 
-      .secondary-btn {
-        background: #fff2e7;
-        color: var(--accent);
-        border: 1px solid #e3bf9d;
-      }
+    .dimension-card {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+    }
 
-      .summary-panel {
-        padding: 22px;
-        position: sticky;
-        top: 24px;
-      }
+    .dimension-card strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--primary-deep);
+    }
 
-      .summary-panel h2 {
-        margin: 0 0 8px;
-        font-size: 2rem;
-      }
+    .dimension-card p {
+      margin: 0;
+      color: var(--text-soft);
+      line-height: 1.7;
+    }
 
-      .summary-panel > p {
-        margin: 0 0 18px;
-        color: var(--text-soft);
-        line-height: 1.7;
-      }
+    .day-item {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel-soft);
+    }
 
-      .empty-box {
-        border: 1px dashed var(--border);
-        border-radius: 18px;
-        padding: 18px;
-        background: #fffdfb;
-        color: #9a8473;
-        text-align: center;
-      }
+    .day-item strong { display: block; margin-bottom: 8px; }
+    .day-item p { margin: 0; color: var(--text-soft); line-height: 1.75; }
 
-      .order-list {
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        margin: 0 0 18px;
-      }
+    .tips-card { padding: 24px; }
+    .tips-card ul {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      gap: 10px;
+      color: var(--text-soft);
+      line-height: 1.8;
+    }
 
-      .order-item {
-        border: 1px solid var(--border-soft);
-        border-radius: 18px;
-        padding: 14px;
-        background: #fffdf9;
-      }
+    .empty-box {
+      padding: 34px;
+      border-radius: var(--radius-xl);
+      background: white;
+      border: 1px dashed var(--border);
+      text-align: center;
+      color: var(--text-soft);
+    }
 
-      .order-item-head,
-      .summary-row {
-        display: flex;
-        justify-content: space-between;
-        gap: 10px;
-      }
+    @media (max-width: 1024px) {
+      .hero, .layout { grid-template-columns: 1fr; }
+      .filter-panel { position: static; }
+    }
 
-      .order-item-head {
-        margin-bottom: 8px;
-        align-items: center;
-      }
-
-      .order-meta {
-        color: var(--text-soft);
-        font-size: 0.92rem;
-        line-height: 1.6;
-      }
-
-      .remove-btn {
-        border: none;
-        background: transparent;
-        color: #b5653b;
-        cursor: pointer;
-      }
-
-      .summary-divider {
-        border-top: 1px solid var(--border-soft);
-        margin: 18px 0;
-      }
-
-      .summary-row {
-        margin-bottom: 10px;
-      }
-
-      .summary-row.total {
-        color: var(--accent);
-        font-size: 1.6rem;
-        font-weight: 800;
-      }
-
-      .form-stack {
-        display: flex;
-        flex-direction: column;
-        gap: 10px;
-        margin-top: 14px;
-      }
-
-      textarea {
-        min-height: 110px;
-        resize: vertical;
-      }
-
-      .footer-actions {
-        display: flex;
-        gap: 10px;
-        margin-top: 16px;
-      }
-
-      .result-box {
-        margin-top: 14px;
-        border-radius: 18px;
-        background: #fff4e8;
-        border: 1px solid #e7c7a5;
-        padding: 14px;
-        line-height: 1.7;
-        white-space: pre-wrap;
-      }
-
-      .hidden {
-        display: none;
-      }
-
-      @media (max-width: 1024px) {
-        .content {
-          grid-template-columns: 1fr;
-        }
-
-        .summary-panel {
-          position: static;
-        }
-      }
-
-      @media (max-width: 720px) {
-        .page {
-          padding: 14px;
-        }
-
-        .hero {
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        .drink-top,
-        .order-item-head,
-        .summary-row,
-        .card-actions,
-        .footer-actions {
-          flex-direction: column;
-          align-items: stretch;
-        }
-
-        .hero-badge {
-          white-space: normal;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <div class="page">
-      <section class="hero">
-        <div>
-          <h1>悟茶道 線上點餐</h1>
-          <p>
-            依照原菜單整理成可直接下單的線上版，支援尺寸、甜度、冰塊、加料與訂單摘要。
-          </p>
+    @media (max-width: 720px) {
+      .page { padding: 14px; }
+      .hero, .filter-panel, .results-header, .route-card, .tips-card { padding: 18px; }
+      .summary-grid, .dimension-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <h1>宜蘭旅遊路線規劃</h1>
+        <p>
+          以宜蘭為範圍，整理出 10 條三天兩夜路線，並標示適合遊客類型，
+          例如全家出遊、情侶約會、長者同行、朋友小旅行、親子同遊、文青慢旅等。
+        </p>
+        <div class="tag-list">
+          <span class="tag">三天兩夜</span>
+          <span class="tag">10 條路線</span>
+          <span class="tag">適合對象分類</span>
+          <span class="tag">山海溫泉美食一次看</span>
         </div>
-        <div class="hero-badge">全品項買五送一（以門市規則為準）</div>
-      </section>
-
-      <div class="content">
-        <section class="menu-panel">
-          <div class="toolbar">
-            <input id="searchInput" class="search-input" type="text" placeholder="搜尋飲品名稱，例如：冬瓜、奶茶、檸檬" />
-            <div id="categoryChips" class="chips"></div>
-          </div>
-
-          <div id="menuContainer"></div>
-        </section>
-
-        <aside class="summary-panel">
-          <h2>訂單摘要</h2>
-          <p>加入飲品後會自動計算金額，你可以填寫聯絡資訊並整理備註。</p>
-
-          <div id="emptyState" class="empty-box">目前還沒有飲品，請從左側菜單加入訂單。</div>
-          <div id="orderList" class="order-list"></div>
-
-          <div class="summary-divider"></div>
-          <div class="summary-row"><span>杯數</span><strong id="cupCount">0</strong></div>
-          <div class="summary-row"><span>小計</span><strong id="subtotal">NT$ 0</strong></div>
-          <div class="summary-row"><span>備註</span><strong>加料與甜冰已包含於明細</strong></div>
-          <div class="summary-row total"><span>總計</span><span id="grandTotal">NT$ 0</span></div>
-
-          <div class="form-stack">
-            <input id="customerName" class="contact-input" type="text" placeholder="訂購人姓名" />
-            <input id="customerPhone" class="contact-input" type="tel" placeholder="聯絡電話" />
-            <textarea id="orderNote" placeholder="外送／自取時間、店家備註、特殊需求"></textarea>
-          </div>
-
-          <div class="footer-actions">
-            <button id="clearOrderBtn" class="secondary-btn" type="button">清空訂單</button>
-            <button id="generateOrderBtn" class="primary-btn" type="button">產生訂單內容</button>
-          </div>
-
-          <div id="resultBox" class="result-box hidden"></div>
-        </aside>
       </div>
+      <div class="hero-side">
+        <div class="summary-card">
+          <h2>快速使用方式</h2>
+          <p>先用左側篩選旅遊風格、交通方式與適合對象，再查看符合條件的宜蘭路線。</p>
+          <div class="summary-grid">
+            <div class="summary-item"><strong>10 條路線</strong>從親子到銀髮都可挑選</div>
+            <div class="summary-item"><strong>旅客分類</strong>全家、長者、情侶、朋友等</div>
+            <div class="summary-item"><strong>交通建議</strong>自駕與大眾運輸皆有</div>
+            <div class="summary-item"><strong>行程內容</strong>每日動線與亮點整理</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <aside class="filter-panel">
+        <h3>條件篩選</h3>
+        <div class="filter-group">
+          <label for="keywordInput">關鍵字搜尋</label>
+          <input id="keywordInput" type="text" placeholder="例如：溫泉、夜市、親子、太平山" />
+        </div>
+        <div class="filter-group">
+          <label for="transportSelect">交通方式</label>
+          <select id="transportSelect">
+            <option value="all">不限</option>
+            <option value="car">開車自駕</option>
+            <option value="public">大眾運輸</option>
+            <option value="mixed">兩者皆可</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="styleSelect">旅遊風格</label>
+          <select id="styleSelect">
+            <option value="all">不限</option>
+            <option value="relax">放鬆療癒</option>
+            <option value="family">親子互動</option>
+            <option value="food">美食文青</option>
+            <option value="nature">山海自然</option>
+            <option value="slow">慢遊輕鬆</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label>適合遊客類型</label>
+          <div id="travelerChips" class="chip-list"></div>
+        </div>
+      </aside>
+
+      <main class="results">
+        <section class="results-header">
+          <h2 id="resultTitle">宜蘭路線總覽</h2>
+          <p id="resultDesc">目前顯示 10 條宜蘭三天兩夜建議路線，你可以依照旅伴組成與喜好挑選最適合的版本。</p>
+        </section>
+        <section id="routeContainer" class="route-grid"></section>
+        <section class="tips-card">
+          <h3>宜蘭旅遊共通提醒</h3>
+          <ul>
+            <li>假日國道與熱門景點周邊車流較大，建議提早出發或避開尖峰時段。</li>
+            <li>山區如太平山、明池附近較涼，請攜帶薄外套與雨具。</li>
+            <li>若有長者或幼童同行，可優先選擇步行少、移動距離短的路線。</li>
+            <li>若搭乘大眾運輸，可將礁溪、宜蘭市、羅東作為住宿基地，轉乘較方便。</li>
+          </ul>
+        </section>
+      </main>
     </div>
+  </div>
 
-    <script>
-      const menuData = [
-        {
-          category: "原茶系列",
-          items: [
-            { name: "古早の紅茶", prices: { L: 25, XL: 30 } },
-            { name: "蔗香綠茶", prices: { L: 25, XL: 30 } },
-            { name: "二七青", prices: { L: 25, XL: 30 } },
-            { name: "烏龍綠茶", prices: { L: 30, XL: 35 } }
-          ]
-        },
-        {
-          category: "奶香系列",
-          items: [
-            { name: "復刻奶茶", prices: { L: 35, XL: 40 } },
-            { name: "珍珠奶茶", prices: { L: 45, XL: 50 } },
-            { name: "布丁奶茶", prices: { L: 50, XL: 55 } },
-            { name: "鮮奶茶", prices: { L: 50, XL: 60 } }
-          ]
-        },
-        {
-          category: "鮮奶系列",
-          items: [
-            { name: "紅茶拿鐵", prices: { L: 55, XL: 65 } },
-            { name: "綠茶拿鐵", prices: { L: 55, XL: 65 } },
-            { name: "烏龍拿鐵", prices: { L: 60, XL: 70 } },
-            { name: "黑糖鮮奶", prices: { L: 65 } }
-          ]
-        },
-        {
-          category: "冬瓜系列",
-          items: [
-            { name: "冬瓜茶", prices: { L: 30, XL: 35 } },
-            { name: "冬瓜青茶", prices: { L: 35, XL: 40 } },
-            { name: "冬瓜檸檬", prices: { L: 40, XL: 45 } },
-            { name: "冬瓜鮮奶", prices: { L: 55 } }
-          ]
-        },
-        {
-          category: "特調系列",
-          items: [
-            { name: "檸檬紅茶", prices: { L: 45, XL: 50 } },
-            { name: "百香綠茶", prices: { L: 45, XL: 50 } },
-            { name: "梅子綠茶", prices: { L: 40, XL: 45 } },
-            { name: "多多綠茶", prices: { L: 50 } }
-          ]
-        }
-      ];
+  <script>
+    const travelerTypes = ["全部", "全家出遊", "親子同遊", "長者同行", "情侶約會", "朋友小旅行", "文青慢旅", "戶外玩家", "美食愛好者", "銀髮輕旅行"];
 
-      const sugarOptions = ["無糖", "微糖", "半糖", "少糖", "正常糖"];
-      const iceOptions = ["溫", "去冰", "微冰", "少冰", "正常冰"];
-      const addons = [
-        { name: "珍珠", price: 10 },
-        { name: "波霸", price: 10 },
-        { name: "椰果", price: 10 },
-        { name: "布丁", price: 15 },
-        { name: "鮮奶", price: 20 }
-      ];
+    const routes = [
+      { id: 1, title: "溫泉放鬆線｜礁溪慢活 × 頭城海景", suitable: ["全家出遊", "情侶約會", "長者同行", "銀髮輕旅行"], transport: "mixed", style: "relax", budget: "中等", highlight: "礁溪溫泉、外澳海景、蘭陽博物館", desc: "適合喜歡慢節奏與舒壓感的人，泡湯、散步、看海一次滿足。", dimensions: { eat: "礁溪甕窯雞、頭城海鮮、宜蘭小吃", drink: "海景咖啡、礁溪茶飲、溫泉旅宿下午茶", play: "泡溫泉、外澳散步、蘭陽博物館", buy: "礁溪名產、牛舌餅、蜜餞" }, days: ["Day 1：礁溪溫泉公園 → 礁溪午餐 → 五峰旗瀑布 → 飯店泡湯", "Day 2：頭城老街 → 外澳海灘 → 烏石港 → 蘭陽博物館", "Day 3：礁溪早午餐 → 伴手禮採買 → 返程"] },
+      { id: 2, title: "親子農場線｜餵動物 × DIY 體驗", suitable: ["全家出遊", "親子同遊"], transport: "car", style: "family", budget: "中等", highlight: "張美阿嬤農場、斑比山丘、手作體驗", desc: "專為有小朋友的家庭設計，動物互動與手作活動豐富，節奏不趕。", dimensions: { eat: "親子友善餐廳、羅東夜市輕食、員山在地美食", drink: "果汁吧、鮮奶飲品、親子咖啡館", play: "農場餵動物、DIY 體驗、冬山河放電", buy: "蛋糕伴手禮、果醬、農場小物" }, days: ["Day 1：張美阿嬤農場 → 員山午餐 → 幾米公園 → 羅東夜市", "Day 2：斑比山丘 → DIY 體驗館 → 冬山河生態綠舟", "Day 3：亞典蛋糕密碼館 → 橘之鄉 → 返程"] },
+      { id: 3, title: "文青咖啡線｜宜蘭市散策 × 老宅美食", suitable: ["情侶約會", "朋友小旅行", "文青慢旅", "美食愛好者"], transport: "mixed", style: "food", budget: "中高", highlight: "幾米公園、中興文創園區、咖啡館巡禮", desc: "適合喜歡拍照、逛展覽、吃美食的人，從市區一路玩到礁溪與頭城。", dimensions: { eat: "老宅餐廳、創意台菜、宜蘭市場名店", drink: "手沖咖啡、海景咖啡、特色甜點飲品", play: "文創園區、老街散策、幾米公園拍照", buy: "文創小物、奶凍捲、手作伴手禮" }, days: ["Day 1：幾米公園 → 宜蘭老宅餐廳 → 中興文化創意園區", "Day 2：海景咖啡館 → 頭城老街 → 蘭陽博物館 → 礁溪泡湯", "Day 3：宜蘭市場小吃 → 甜點店 → 伴手禮採買"] },
+      { id: 4, title: "太平山森林線｜山林療癒 × 涼爽步道", suitable: ["朋友小旅行", "戶外玩家", "情侶約會"], transport: "car", style: "nature", budget: "中等", highlight: "見晴步道、太平山森林遊樂區、翠峰湖", desc: "適合喜歡森林步道、山景與清新空氣的旅人，但移動時間較長。", dimensions: { eat: "山莊簡餐、羅東小吃、回程熱食", drink: "山區熱茶、超商補給咖啡、民宿飲品", play: "森林步道、湖景、山林健行", buy: "森林紀念品、山區特產、宜蘭伴手禮" }, days: ["Day 1：羅東入住 → 羅東夜市 → 早睡養足精神", "Day 2：太平山森林遊樂區 → 見晴懷古步道 → 翠峰湖", "Day 3：回程順遊宜蘭市美食或礁溪溫泉"] },
+      { id: 5, title: "長者舒適線｜少走路 × 溫和行程", suitable: ["長者同行", "銀髮輕旅行", "全家出遊"], transport: "car", style: "slow", budget: "中高", highlight: "礁溪溫泉、蘭陽博物館、梅花湖", desc: "行程安排較寬鬆、步行量少，適合爸媽或長輩同行的舒適旅程。", dimensions: { eat: "合菜餐廳、易入口在地料理、景觀午餐", drink: "溫泉飯店茶點、咖啡館、養生飲品", play: "泡湯、博物館、湖畔散步", buy: "健康伴手禮、蜜餞、鴨賞" }, days: ["Day 1：礁溪飯店入住 → 溫泉放鬆 → 附近晚餐", "Day 2：蘭陽博物館 → 頭城午餐 → 梅花湖環湖散步", "Day 3：宜蘭市伴手禮採買 → 輕鬆返程"] },
+      { id: 6, title: "海岸看景線｜龜山島視野 × 漁港美食", suitable: ["情侶約會", "朋友小旅行", "美食愛好者"], transport: "mixed", style: "nature", budget: "中等", highlight: "烏石港、外澳、龜山島海景、海鮮", desc: "適合愛海景與海鮮的人，路線集中在頭城沿海，視覺與味覺都很滿足。", dimensions: { eat: "漁港海鮮、老街小吃、頭城甜品", drink: "海景咖啡、特色飲品店、果昔", play: "海邊拍照、龜山島視野點、老街散步", buy: "海味乾貨、頭城名產、伴手禮" }, days: ["Day 1：頭城老街 → 烏石港海鮮 → 外澳看海", "Day 2：伯朗咖啡城堡 → 海景咖啡 → 龜山島視野拍照點", "Day 3：礁溪早午餐 → 溫泉足湯 → 返程"] },
+      { id: 7, title: "夜市美食線｜羅東吃透透 × 宜蘭名店巡禮", suitable: ["朋友小旅行", "美食愛好者", "全家出遊"], transport: "mixed", style: "food", budget: "精省到中等", highlight: "羅東夜市、北門蒜味肉羹、正常鮮肉小籠包", desc: "以吃為主軸的三天兩夜，適合朋友揪團或喜歡踩點宜蘭名店的人。", dimensions: { eat: "夜市美食、老店名菜、海鮮晚餐", drink: "手搖飲、豆花甜湯、咖啡店", play: "夜市逛街、景點穿插、拍照散步", buy: "奶凍捲、牛舌餅、夜市伴手禮" }, days: ["Day 1：宜蘭市午餐名店巡禮 → 幾米公園 → 羅東夜市", "Day 2：在地早餐 → 冬山或蘇澳景點 → 晚餐吃海鮮", "Day 3：礁溪蔥油餅與伴手禮 → 返程"] },
+      { id: 8, title: "鐵道慢遊線｜車站周邊散策 × 免開車", suitable: ["文青慢旅", "情侶約會", "長者同行"], transport: "public", style: "slow", budget: "中等", highlight: "宜蘭站、羅東站、礁溪站周邊可步行景點", desc: "不用自駕也能玩得輕鬆，適合搭火車來的旅人或不想開車的人。", dimensions: { eat: "車站周邊小吃、老街餐館、礁溪美食", drink: "車站咖啡店、甜品飲料、茶飲", play: "步行景點、文創園區、溫泉公園", buy: "車站商圈伴手禮、地方名產、文創商品" }, days: ["Day 1：宜蘭站 → 幾米公園 → 宜蘭市區小吃", "Day 2：羅東林業文化園區 → 羅東夜市 → 礁溪入住", "Day 3：礁溪溫泉公園 → 站前美食 → 回程"] },
+      { id: 9, title: "朋友放風線｜拍照景點 × 夜晚小酌", suitable: ["朋友小旅行", "情侶約會", "文青慢旅"], transport: "car", style: "relax", budget: "中高", highlight: "特色民宿、拍照景點、夜晚聚餐", desc: "適合好友一起放風，白天拍照踩點，晚上回民宿聊天放鬆。", dimensions: { eat: "聚餐餐廳、甜點店、民宿早餐", drink: "咖啡館、小酒吧、特色茶飲", play: "拍照景點、文創空間、夜晚聊天放鬆", buy: "選物店、甜點伴手禮、地方小物" }, days: ["Day 1：冬山景點拍照 → 特色民宿入住 → 晚餐聚會", "Day 2：頭城海景咖啡 → 宜蘭文創園區 → 羅東夜市", "Day 3：甜點店巡禮 → 伴手禮採買 → 回程"] },
+      { id: 10, title: "全齡平衡線｜山海美食一次收集", suitable: ["全家出遊", "長者同行", "親子同遊", "朋友小旅行"], transport: "mixed", style: "slow", budget: "中等", highlight: "礁溪、宜蘭市、羅東、頭城均衡安排", desc: "若旅伴年齡層多元，不確定怎麼安排，這條最均衡，適合大多數旅客。", dimensions: { eat: "市區小吃、海景餐廳、夜市美食", drink: "咖啡館、手搖飲、溫泉旅宿茶點", play: "海邊、博物館、溫泉、湖畔散步", buy: "宜蘭名產、鴨賞、奶凍捲、牛舌餅" }, days: ["Day 1：宜蘭市區散步 → 幾米公園 → 羅東夜市", "Day 2：頭城海景 → 蘭陽博物館 → 礁溪泡湯", "Day 3：梅花湖或冬山河輕鬆走走 → 伴手禮採買"] }
+    ];
 
-      const state = {
-        activeCategory: "全部",
-        searchText: "",
-        orderItems: []
-      };
+    const state = { traveler: "全部", transport: "all", style: "all", keyword: "" };
 
-      const menuContainer = document.getElementById("menuContainer");
-      const categoryChips = document.getElementById("categoryChips");
-      const searchInput = document.getElementById("searchInput");
-      const orderList = document.getElementById("orderList");
-      const emptyState = document.getElementById("emptyState");
-      const cupCount = document.getElementById("cupCount");
-      const subtotal = document.getElementById("subtotal");
-      const grandTotal = document.getElementById("grandTotal");
-      const customerName = document.getElementById("customerName");
-      const customerPhone = document.getElementById("customerPhone");
-      const orderNote = document.getElementById("orderNote");
-      const resultBox = document.getElementById("resultBox");
-      const clearOrderBtn = document.getElementById("clearOrderBtn");
-      const generateOrderBtn = document.getElementById("generateOrderBtn");
+    const travelerChips = document.getElementById("travelerChips");
+    const transportSelect = document.getElementById("transportSelect");
+    const styleSelect = document.getElementById("styleSelect");
+    const keywordInput = document.getElementById("keywordInput");
+    const routeContainer = document.getElementById("routeContainer");
+    const resultTitle = document.getElementById("resultTitle");
+    const resultDesc = document.getElementById("resultDesc");
 
-      function formatCurrency(value) {
-        return `NT$ ${value}`;
-      }
+    function renderTravelerChips() {
+      travelerChips.innerHTML = travelerTypes.map((type) => `
+        <button type="button" class="chip ${state.traveler === type ? "active" : ""}" data-type="${type}">${type}</button>
+      `).join("");
 
-      function getCategories() {
-        return ["全部", ...menuData.map((group) => group.category)];
-      }
-
-      function buildSelect(options, value) {
-        return options
-          .map((option) => `<option value="${option}" ${option === value ? "selected" : ""}>${option}</option>`)
-          .join("");
-      }
-
-      function getFilteredGroups() {
-        return menuData
-          .map((group) => {
-            const matchesCategory = state.activeCategory === "全部" || state.activeCategory === group.category;
-            const items = group.items.filter((item) => {
-              const matchesSearch = !state.searchText || item.name.includes(state.searchText);
-              return matchesCategory && matchesSearch;
-            });
-            return { ...group, items };
-          })
-          .filter((group) => group.items.length > 0);
-      }
-
-      function renderCategories() {
-        categoryChips.innerHTML = getCategories()
-          .map(
-            (category) => `
-              <button class="chip ${state.activeCategory === category ? "active" : ""}" type="button" data-category="${category}">
-                ${category}
-              </button>
-            `
-          )
-          .join("");
-
-        categoryChips.querySelectorAll(".chip").forEach((chip) => {
-          chip.addEventListener("click", () => {
-            state.activeCategory = chip.dataset.category;
-            renderCategories();
-            renderMenu();
-          });
+      travelerChips.querySelectorAll(".chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.traveler = chip.dataset.type;
+          renderTravelerChips();
+          renderRoutes();
         });
-      }
-
-      function renderMenu() {
-        const groups = getFilteredGroups();
-
-        if (!groups.length) {
-          menuContainer.innerHTML = '<div class="empty-box">查無符合條件的飲品，請調整搜尋或分類。</div>';
-          return;
-        }
-
-        menuContainer.innerHTML = groups
-          .map(
-            (group) => `
-              <section>
-                <div class="section-title">${group.category}</div>
-                <div class="menu-grid">
-                  ${group.items
-                    .map((item) => {
-                      const sizeOptions = Object.entries(item.prices)
-                        .map(([size, price]) => `<option value="${size}">${size}｜${formatCurrency(price)}</option>`)
-                        .join("");
-
-                      const priceLabel = Object.entries(item.prices)
-                        .map(([size, price]) => `${size} ${price}`)
-                        .join(" / ");
-
-                      return `
-                        <article class="drink-card" data-name="${item.name}">
-                          <div class="drink-top">
-                            <h3>${item.name}</h3>
-                            <div class="price-note">${priceLabel}</div>
-                          </div>
-
-                          <div class="option-block">
-                            <label>尺寸</label>
-                            <select class="size-select">${sizeOptions}</select>
-                          </div>
-
-                          <div class="option-block">
-                            <label>甜度</label>
-                            <select class="sugar-select">${buildSelect(sugarOptions, "無糖")}</select>
-                          </div>
-
-                          <div class="option-block">
-                            <label>冰塊</label>
-                            <select class="ice-select">${buildSelect(iceOptions, "溫")}</select>
-                          </div>
-
-                          <div class="option-block">
-                            <label>加料</label>
-                            <div class="addons">
-                              ${addons
-                                .map(
-                                  (addon) => `
-                                    <label class="addon-item">
-                                      <input type="checkbox" value="${addon.name}" data-price="${addon.price}" />
-                                      <span>${addon.name} +${addon.price}</span>
-                                    </label>
-                                  `
-                                )
-                                .join("")}
-                            </div>
-                          </div>
-
-                          <div class="card-actions">
-                            <div class="item-total">${formatCurrency(Object.values(item.prices)[0])}</div>
-                            <button class="primary-btn add-btn" type="button">加入訂單</button>
-                          </div>
-                        </article>
-                      `;
-                    })
-                    .join("")}
-                </div>
-              </section>
-            `
-          )
-          .join("");
-
-        menuContainer.querySelectorAll(".drink-card").forEach((card) => {
-          const sizeSelect = card.querySelector(".size-select");
-          const totalLabel = card.querySelector(".item-total");
-          const addBtn = card.querySelector(".add-btn");
-          const addonInputs = [...card.querySelectorAll('input[type="checkbox"]')];
-
-          const updateCardTotal = () => {
-            const selectedPrice = Number(sizeSelect.options[sizeSelect.selectedIndex].text.split("NT$ ")[1]);
-            const addonTotal = addonInputs.filter((input) => input.checked).reduce((sum, input) => sum + Number(input.dataset.price), 0);
-            totalLabel.textContent = formatCurrency(selectedPrice + addonTotal);
-          };
-
-          sizeSelect.addEventListener("change", updateCardTotal);
-          addonInputs.forEach((input) => input.addEventListener("change", updateCardTotal));
-
-          addBtn.addEventListener("click", () => {
-            const selectedAddons = addonInputs
-              .filter((input) => input.checked)
-              .map((input) => ({ name: input.value, price: Number(input.dataset.price) }));
-
-            const size = sizeSelect.value;
-            const basePrice = Number(sizeSelect.options[sizeSelect.selectedIndex].text.split("NT$ ")[1]);
-            const sugar = card.querySelector(".sugar-select").value;
-            const ice = card.querySelector(".ice-select").value;
-            const addonTotal = selectedAddons.reduce((sum, addon) => sum + addon.price, 0);
-
-            state.orderItems.push({
-              id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
-              name: card.dataset.name,
-              size,
-              basePrice,
-              sugar,
-              ice,
-              addons: selectedAddons,
-              total: basePrice + addonTotal
-            });
-
-            renderOrder();
-          });
-        });
-      }
-
-      function renderOrder() {
-        if (!state.orderItems.length) {
-          emptyState.classList.remove("hidden");
-          orderList.innerHTML = "";
-        } else {
-          emptyState.classList.add("hidden");
-          orderList.innerHTML = state.orderItems
-            .map(
-              (item) => `
-                <div class="order-item">
-                  <div class="order-item-head">
-                    <div>
-                      <strong>${item.name}</strong>
-                      <div class="order-meta">${item.size}｜${item.sugar}｜${item.ice}</div>
-                    </div>
-                    <div>
-                      <strong>${formatCurrency(item.total)}</strong>
-                      <div><button class="remove-btn" type="button" data-id="${item.id}">移除</button></div>
-                    </div>
-                  </div>
-                  <div class="order-meta">加料：${item.addons.length ? item.addons.map((addon) => `${addon.name} +${addon.price}`).join("、") : "無"}</div>
-                </div>
-              `
-            )
-            .join("");
-
-          orderList.querySelectorAll(".remove-btn").forEach((button) => {
-            button.addEventListener("click", () => {
-              state.orderItems = state.orderItems.filter((item) => item.id !== button.dataset.id);
-              renderOrder();
-            });
-          });
-        }
-
-        const total = state.orderItems.reduce((sum, item) => sum + item.total, 0);
-        cupCount.textContent = String(state.orderItems.length);
-        subtotal.textContent = formatCurrency(total);
-        grandTotal.textContent = formatCurrency(total);
-      }
-
-      function generateOrderText() {
-        if (!state.orderItems.length) {
-          resultBox.classList.remove("hidden");
-          resultBox.textContent = "目前沒有訂單內容，請先加入飲品。";
-          return;
-        }
-
-        const lines = [];
-        lines.push("悟茶道 線上訂單");
-        lines.push("====================");
-        lines.push(`訂購人：${customerName.value || "未填寫"}`);
-        lines.push(`電話：${customerPhone.value || "未填寫"}`);
-        lines.push("");
-        lines.push("飲品明細：");
-
-        state.orderItems.forEach((item, index) => {
-          lines.push(
-            `${index + 1}. ${item.name} / ${item.size} / ${item.sugar} / ${item.ice} / 加料：${item.addons.length ? item.addons.map((addon) => addon.name).join("、") : "無"} / ${formatCurrency(item.total)}`
-          );
-        });
-
-        lines.push("");
-        lines.push(`總杯數：${state.orderItems.length}`);
-        lines.push(`總金額：${formatCurrency(state.orderItems.reduce((sum, item) => sum + item.total, 0))}`);
-        lines.push(`備註：${orderNote.value || "無"}`);
-
-        resultBox.classList.remove("hidden");
-        resultBox.textContent = lines.join("\n");
-      }
-
-      searchInput.addEventListener("input", (event) => {
-        state.searchText = event.target.value.trim();
-        renderMenu();
       });
+    }
 
-      clearOrderBtn.addEventListener("click", () => {
-        state.orderItems = [];
-        resultBox.classList.add("hidden");
-        renderOrder();
+    function getFilteredRoutes() {
+      return routes.filter((route) => {
+        const matchTraveler = state.traveler === "全部" || route.suitable.includes(state.traveler);
+        const matchTransport = state.transport === "all" || route.transport === state.transport;
+        const matchStyle = state.style === "all" || route.style === state.style;
+        const keyword = state.keyword.trim();
+        const searchableText = [route.title, route.desc, route.highlight, route.suitable.join(" "), route.days.join(" ")].join(" ");
+        const matchKeyword = !keyword || searchableText.includes(keyword);
+        return matchTraveler && matchTransport && matchStyle && matchKeyword;
       });
+    }
 
-      generateOrderBtn.addEventListener("click", generateOrderText);
+    function getStyleLabel(style) {
+      return style === "relax" ? "放鬆療癒" : style === "family" ? "親子互動" : style === "food" ? "美食文青" : style === "nature" ? "山海自然" : "慢遊輕鬆";
+    }
 
-      renderCategories();
-      renderMenu();
-      renderOrder();
-    </script>
-  </body>
+    function getTransportLabel(transport) {
+      return transport === "car" ? "開車自駕" : transport === "public" ? "大眾運輸" : "兩者皆可";
+    }
+
+    function renderRoutes() {
+      const filtered = getFilteredRoutes();
+      resultTitle.textContent = `符合條件的路線：${filtered.length} 條`;
+      resultDesc.textContent = filtered.length
+        ? "每條路線都附上適合遊客類型與三天兩夜安排，方便你依旅伴挑選。"
+        : "目前沒有符合條件的路線，請調整篩選條件再試試看。";
+
+      if (!filtered.length) {
+        routeContainer.innerHTML = '<div class="empty-box">查無符合條件的路線，建議放寬旅客類型或交通方式。</div>';
+        return;
+      }
+
+      routeContainer.innerHTML = filtered.map((route) => `
+        <article class="route-card">
+          <div class="route-top">
+            <div>
+              <h3>${route.id}. ${route.title}</h3>
+              <p class="route-desc">${route.desc}</p>
+            </div>
+            <div class="meta-box">
+              <strong>路線資訊</strong>
+              <p>交通：${getTransportLabel(route.transport)}</p>
+              <p>風格：${getStyleLabel(route.style)}</p>
+              <p>預算：${route.budget}</p>
+            </div>
+          </div>
+          <div class="route-section">
+            <h4>適合遊客類型</h4>
+            <div class="traveler-tags">${route.suitable.map((item) => `<span class="traveler-tag">${item}</span>`).join("")}</div>
+          </div>
+          <div class="route-section">
+            <h4>吃、喝、玩、買</h4>
+            <div class="dimension-grid">
+              <div class="dimension-card"><strong>吃</strong><p>${route.dimensions.eat}</p></div>
+              <div class="dimension-card"><strong>喝</strong><p>${route.dimensions.drink}</p></div>
+              <div class="dimension-card"><strong>玩</strong><p>${route.dimensions.play}</p></div>
+              <div class="dimension-card"><strong>買</strong><p>${route.dimensions.buy}</p></div>
+            </div>
+          </div>
+          <div class="route-section">
+            <h4>行程亮點</h4>
+            <div class="spot-tags">${route.highlight.split("、").map((spot) => `<span class="spot-tag">${spot}</span>`).join("")}</div>
+          </div>
+          <div class="route-section">
+            <h4>三天兩夜安排</h4>
+            <div class="day-list">
+              ${route.days.map((day) => {
+                const parts = day.split("：");
+                return `<div class="day-item"><strong>${parts[0]}</strong><p>${parts[1] || ""}</p></div>`;
+              }).join("")}
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    transportSelect.addEventListener("change", (event) => {
+      state.transport = event.target.value;
+      renderRoutes();
+    });
+
+    styleSelect.addEventListener("change", (event) => {
+      state.style = event.target.value;
+      renderRoutes();
+    });
+
+    keywordInput.addEventListener("input", (event) => {
+      state.keyword = event.target.value;
+      renderRoutes();
+    });
+
+    renderTravelerChips();
+    renderRoutes();
+  </script>
+</body>
 </html>
